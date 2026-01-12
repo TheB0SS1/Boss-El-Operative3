@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boss El Operative</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .typing-effect::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+        .animate-slideUp { animation: slideUp 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.2.3",
+        "react-dom/client": "https://esm.sh/react-dom@19.2.3/client",
+        "htm": "https://esm.sh/htm@3.1.1"
+      }
+    }
+    </script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="module">
+        import React, { useState, useEffect } from 'react';
+        import ReactDOM from 'react-dom/client';
+        import htm from 'htm';
+
+        const html = htm.bind(React.createElement);
+        const STORAGE_KEY = 'boss_el_operative_stats_v3';
+
+        const CHAPTERS = [
+          { id: 1, title: "Definitions & Classifications", range: [1, 5] },
+          { id: 2, title: "Amelogenesis Imperfecta (AI)", range: [6, 15] },
+          { id: 3, title: "Dentinogenesis Imperfecta (DI)", range: [16, 25] },
+          { id: 4, title: "AI vs DI Comparison", range: [26, 30] },
+          { id: 5, title: "Molar Incisor Hypomineralization", range: [31, 40] },
+          { id: 6, title: "Dental Fluorosis", range: [41, 50] },
+          { id: 7, title: "Enamel Hypoplasia & Turner’s", range: [51, 60] },
+          { id: 8, title: "Diagnosis and Assessment", range: [61, 65] },
+          { id: 9, title: "Management of Anterior Defects", range: [66, 72] },
+          { id: 10, title: "Tooth Wear (Post-eruptive)", range: [73, 90] },
+          { id: 11, title: "Summary & Clinical Application", range: [91, 100] },
+        ];
+
+        const QUESTIONS = [
+            // Part 1: Definitions and Classifications
+            { id: 1, text: "Non-carious lesions (NCLs) involve the loss of:", options: ["Hard dental tissue due to bacterial acids", "Hard dental tissue unrelated to decay", "Soft tissue around the tooth", "Enamel only due to sugar consumption"], answer: "Hard dental tissue unrelated to decay", chapterId: 1 },
+            { id: 2, text: "Which of the following is an 'Acquired' cause of NCLs?", options: ["Dentinogenesis Imperfecta", "Amelogenesis Imperfecta", "Abrasion", "Fluorosis"], answer: "Abrasion", chapterId: 1 },
+            { id: 3, text: "Which of these is a Pre-eruptive Hereditary lesion?", options: ["MIH", "Amelogenesis Imperfecta", "Erosion", "Enamel Hypoplasia"], answer: "Amelogenesis Imperfecta", chapterId: 1 },
+            { id: 4, text: "Post-eruptive lesions are primarily caused by:", options: ["Genetic mutations", "Developmental disturbances", "Physical or chemical processes after tooth eruption", "Trauma to primary tooth germs"], answer: "Physical or chemical processes after tooth eruption", chapterId: 1 },
+            { id: 5, text: "Which of the following is a Non-hereditary pre-eruptive lesion?", options: ["Dentinogenesis Imperfecta", "Attrition", "Dental Fluorosis", "Abfraction"], answer: "Dental Fluorosis", chapterId: 1 },
+            // Part 2: Amelogenesis Imperfecta (AI)
+            { id: 6, text: "Amelogenesis Imperfecta is a defect that affects:", options: ["Enamel and Dentin", "Enamel only", "Dentin and Pulp", "Cementum only"], answer: "Enamel only", chapterId: 2 },
+            { id: 7, text: "Which gene mutation is associated with AI?", options: ["DSPP", "AMELX", "Collagen Type 1", "Bone Morphogenetic Protein"], answer: "AMELX", chapterId: 2 },
+            { id: 8, text: "In AI, 'Hypoplastic' type refers to:", options: ["Poor mineralization but normal thickness", "Reduced enamel thickness but normal mineralization", "Normal thickness and normal mineralization", "Excessive enamel formation"], answer: "Reduced enamel thickness but normal mineralization", chapterId: 2 },
+            { id: 9, text: "'Hypocalcified' AI is characterized by:", options: ["Thin enamel", "Normal thickness but soft enamel", "Hard enamel with pits", "Blue-gray discoloration"], answer: "Normal thickness but soft enamel", chapterId: 2 },
+            { id: 10, text: "Which type of AI chips easily and has a 'soft texture'?", options: ["Hypoplastic", "Hypomaturation", "Type I", "Hypomineralized"], answer: "Hypomaturation", chapterId: 2 },
+            { id: 11, text: "The radiographic density of enamel in Hypocalcified AI is:", options: ["Higher than normal", "Lower than normal (low X-ray density)", "Similar to dentin", "Extremely opaque"], answer: "Lower than normal (low X-ray density)", chapterId: 2 },
+            { id: 12, text: "Anterior open bite is a clinical feature often seen in:", options: ["Abrasion", "Amelogenesis Imperfecta", "Attrition", "Erosion"], answer: "Amelogenesis Imperfecta", chapterId: 2 },
+            { id: 13, text: "Which AI type presents with 'scattered pits' on the surface?", options: ["Hypocalcified", "Hypomaturation", "Hypoplastic", "Type II"], answer: "Hypoplastic", chapterId: 2 },
+            { id: 14, text: "The color of teeth in AI can be:", options: ["Blue-gray only", "Yellow, brown, or gray", "Translucent amber", "Always snow white"], answer: "Yellow, brown, or gray", chapterId: 2 },
+            { id: 15, text: "AI can lead to which of the following secondary problems?", options: ["Obliterated pulp chambers", "Calculus and gum overgrowth", "Long roots", "Brittle bones"], answer: "Calculus and gum overgrowth", chapterId: 2 },
+            // Part 3: Dentinogenesis Imperfecta (DI)
+            { id: 16, text: "Dentinogenesis Imperfecta is caused by mutations in the _____ gene.", options: ["AMELX", "ENAM", "DSPP", "MMP20"], answer: "DSPP", chapterId: 3 },
+            { id: 17, text: "The inheritance pattern of DI is mostly:", options: ["X-linked recessive", "Autosomal dominant", "Autosomal recessive", "Environmental"], answer: "Autosomal dominant", chapterId: 3 },
+            { id: 18, text: "Which type of DI is associated with 'Osteogenesis Imperfecta'?", options: ["Type I", "Type II", "Type III", "Type IV"], answer: "Type I", chapterId: 3 },
+            { id: 19, text: "'Brandywine type' is another name for:", options: ["AI Type I", "DI Type II", "DI Type III", "MIH"], answer: "DI Type III", chapterId: 3 },
+            { id: 20, text: "'Shell teeth' with very large pulp chambers are characteristic of:", options: ["DI Type I", "DI Type II", "DI Type III", "Hypoplastic AI"], answer: "DI Type III", chapterId: 3 },
+            { id: 21, text: "In DI, why does the enamel wear away early?", options: ["The enamel is too thin", "Weak dentin and poor DEJ scalloping", "High acid intake", "Excessive brushing"], answer: "Weak dentin and poor DEJ scalloping", chapterId: 3 },
+            { id: 22, text: "Radiographically, DI Type I and II show:", options: ["Large pulp chambers", "Obliterated pulp chambers and short roots", "Normal pulp and thin enamel", "Multiple pulp stones"], answer: "Obliterated pulp chambers and short roots", chapterId: 3 },
+            { id: 23, text: "The 'Bulbous crown' with cervical constriction is a hallmark of:", options: ["Amelogenesis Imperfecta", "Dentinogenesis Imperfecta", "Dental Fluorosis", "Turner’s Tooth"], answer: "Dentinogenesis Imperfecta", chapterId: 3 },
+            { id: 24, text: "The color of teeth in DI is often described as:", options: ["Opaque white", "Opalescent, blue-gray, or amber", "Chalky white", "Bright yellow"], answer: "Opalescent, blue-gray, or amber", chapterId: 3 },
+            { id: 25, text: "Which tissue is primarily affected in DI?", options: ["Enamel", "Dentin", "Cementum", "Periodontal ligament"], answer: "Dentin", chapterId: 3 },
+            // Part 4: AI vs DI Comparison
+            { id: 26, text: "Which condition has 'normal dentin and pulp' on a radiograph?", options: ["DI", "AI", "Both", "Neither"], answer: "AI", chapterId: 4 },
+            { id: 27, text: "Genetic basis for AI involves genes like AMELX and ENAM, while DI involves:", options: ["KLK4", "DSPP", "MMP20", "None of the above"], answer: "DSPP", chapterId: 4 },
+            { id: 28, text: "'Short roots' is a radiographic feature of:", options: ["AI", "DI", "Fluorosis", "MIH"], answer: "DI", chapterId: 4 },
+            { id: 29, text: "Which condition is more likely to be associated with brittle bones?", options: ["AI", "DI Type I", "DI Type II", "MIH"], answer: "DI Type I", chapterId: 4 },
+            { id: 30, text: "Treatment of DI often involves:", options: ["Bleaching only", "Crowns, implants, or dentures", "No treatment needed", "Only microabrasion"], answer: "Crowns, implants, or dentures", chapterId: 4 },
+            // Part 5: Molar Incisor Hypomineralization (MIH)
+            { id: 31, text: "MIH is a developmental defect affecting:", options: ["All teeth equally", "First permanent molars and incisors", "Primary molars only", "Premolars and canines"], answer: "First permanent molars and incisors", chapterId: 5 },
+            { id: 32, text: "The etiology of MIH is likely a disruption during:", options: ["Secretory phase of amelogenesis", "Maturation phase of amelogenesis", "Initiation phase", "Prolliferation phase"], answer: "Maturation phase of amelogenesis", chapterId: 5 },
+            { id: 33, text: "MIH occurs due to factors acting during:", options: ["Birth to 8 years", "Late pregnancy and first 3 years of life", "Puberty", "After eruption"], answer: "Late pregnancy and first 3 years of life", chapterId: 5 },
+            { id: 34, text: "Atipical caries on molars is a clinical presentation of:", options: ["AI", "DI", "MIH", "Attrition"], answer: "MIH", chapterId: 5 },
+            { id: 35, text: "In MIH severity classification, 'Mild' type features:", options: ["Enamel breakdown", "Opacities in non-stress areas", "High sensitivity", "Aesthetic concerns in molars"], answer: "Opacities in non-stress areas", chapterId: 5 },
+            { id: 36, text: "Severe MIH is characterized by:", options: ["No sensitivity", "Enamel breakdown and crown damage", "No caries", "Only white opacities"], answer: "Enamel breakdown and crown damage", chapterId: 5 },
+            { id: 37, text: "MIH opacities can be:", options: ["Blue-gray", "White-creamy or yellow-brown", "Always translucent", "Transparent"], answer: "White-creamy or yellow-brown", chapterId: 5 },
+            { id: 38, text: "Which of the following is NOT a systemic cause of MIH?", options: ["Environmental pollutants", "Childhood illnesses", "Excessive brushing", "Genetic factors"], answer: "Excessive brushing", chapterId: 5 },
+            { id: 39, text: "MIH is considered a ________ defect.", options: ["Qualitative (Hypomineralization)", "Quantitative (Hypoplasia)", "Post-eruptive", "Hereditary-only"], answer: "Qualitative (Hypomineralization)", chapterId: 5 },
+            { id: 40, text: "Sensitivity in MIH is usually:", options: ["Absent", "Present in severe cases due to enamel breakdown", "Only in incisors", "Decreased"], answer: "Present in severe cases due to enamel breakdown", chapterId: 5 },
+            // Part 6: Dental Fluorosis
+            { id: 41, text: "Dental Fluorosis is caused by excessive fluoride intake during:", options: ["Tooth eruption", "Enamel development", "Adulthood", "Old age"], answer: "Enamel development", chapterId: 6 },
+            { id: 42, text: "Fluorosis affects _______ dentition more severely.", options: ["Primary", "Permanent", "Both equally", "Neither"], answer: "Permanent", chapterId: 6 },
+            { id: 43, text: "The mechanism of fluorosis involves disruption of ______ removal.", options: ["Dentin", "Amelogenin", "Calcium", "Phosphate"], answer: "Amelogenin", chapterId: 6 },
+            { id: 44, text: "The critical period of exposure for fluorosis is:", options: ["Birth to 8 years", "10 to 15 years", "Only during pregnancy", "After age 12"], answer: "Birth to 8 years", chapterId: 6 },
+            { id: 45, text: "Fluorosis stains are typically:", options: ["Unilateral", "Symmetrical and bilateral", "Localized to one tooth", "Only on the lingual surface"], answer: "Symmetrical and bilateral", chapterId: 6 },
+            { id: 46, text: "Which index is used to classify Fluorosis?", options: ["Miller’s Index", "Thylstrup-Fejerskov Index (TFI)", "Loe & Silness Index", "CPITN"], answer: "Thylstrup-Fejerskov Index (TFI)", chapterId: 6 },
+            { id: 47, text: "TFI Code 1 describes:", options: ["Chalky white surface", "Fine white lines (perikymata)", "Pitting", "Major enamel loss"], answer: "Fine white lines (perikymata)", chapterId: 6 },
+            { id: 48, text: "In Fluorosis, Code 4 on the TFI index means:", options: ["Normal enamel", "Entire surface is chalky white", "Enamel loss > 1/2 surface", "Scattered pits"], answer: "Entire surface is chalky white", chapterId: 6 },
+            { id: 49, text: "TFI Code 9 indicates:", options: ["Fine white lines", "Major enamel loss and altered tooth anatomy", "Smooth surface", "Normal translucent enamel"], answer: "Major enamel loss and altered tooth anatomy", chapterId: 6 },
+            { id: 50, text: "Fluorosis presents with _______ opacities.", options: ["Sharp, well-defined", "Diffuse, linear, or patchy white", "Translucent blue", "Deep black"], answer: "Diffuse, linear, or patchy white", chapterId: 6 },
+            // Part 7: Enamel Hypoplasia & Turner’s Tooth
+            { id: 51, text: "Enamel Hypoplasia is a ________ defect.", options: ["Qualitative", "Quantitative", "Post-eruptive", "Chemical"], answer: "Quantitative", chapterId: 7 },
+            { id: 52, text: "Enamel Hypoplasia results in:", options: ["Thick enamel", "Pits, grooves, or localized enamel loss", "Normal enamel volume", "Soft enamel only"], answer: "Pits, grooves, or localized enamel loss", chapterId: 7 },
+            { id: 53, text: "Which medication is a known cause of Enamel Hypoplasia?", options: ["Aspirin", "Tetracycline", "Paracetamol", "Vitamin C"], answer: "Tetracycline", chapterId: 7 },
+            { id: 54, text: "Traumatic Hypomineralization is also known as:", options: ["MIH", "Turner’s Tooth", "Shell tooth", "Brandywine tooth"], answer: "Turner’s Tooth", chapterId: 7 },
+            { id: 55, text: "Turner’s Tooth is a localized defect in a ______ tooth.", options: ["Primary", "Single permanent", "Entire quadrant", "Deciduous"], answer: "Single permanent", chapterId: 7 },
+            { id: 56, text: "The etiology of Turner’s Tooth is:", options: ["Systemic fluoride", "Trauma/infection to primary tooth affecting permanent germ", "Genetic mutation", "Acidic diet"], answer: "Trauma/infection to primary tooth affecting permanent germ", chapterId: 7 },
+            { id: 57, text: "Clinical features of Turner’s Tooth include:", options: ["Bilateral symmetry", "Asymmetric white/yellow patches", "Generalised pitting", "Obliterated pulp"], answer: "Asymmetric white/yellow patches", chapterId: 7 },
+            { id: 58, text: "Enamel Hypoplasia increases the risk of:", options: ["Calculus only", "Caries due to pits trapping bacteria", "Bone fractures", "Improved aesthetics"], answer: "Caries due to pits trapping bacteria", chapterId: 7 },
+            { id: 59, text: "Rubella and Rickets are systemic factors related to:", options: ["Attrition", "Enamel Hypoplasia", "Abfraction", "Erosion"], answer: "Enamel Hypoplasia", chapterId: 7 },
+            { id: 60, text: "Turner’s tooth usually affects which teeth?", options: ["Molars only", "Any tooth, but often premolars", "Only incisors", "All teeth"], answer: "Any tooth, but often premolars", chapterId: 7 },
+            // Part 8: Diagnosis and Assessment
+            { id: 61, text: "To assess translucency and opacity, the dentist should use:", options: ["A sharp probe only", "Operatory light and gauze", "Articulating paper", "Dental floss"], answer: "Operatory light and gauze", chapterId: 8 },
+            { id: 62, text: "A 'Positive fluoride history' is crucial for diagnosing:", options: ["AI", "DI", "Dental Fluorosis", "Abrasion"], answer: "Dental Fluorosis", chapterId: 8 },
+            { id: 63, text: "Which examination helps assess enamel thickness and mineral content?", options: ["Visual only", "Radiographic examination", "Percussion", "Palpation"], answer: "Radiographic examination", chapterId: 8 },
+            { id: 64, text: "Differential diagnosis: 'Single tooth affected, asymmetrical' points to:", options: ["Fluorosis", "Turner’s Hypomineralization", "AI", "MIH"], answer: "Turner’s Hypomineralization", chapterId: 8 },
+            { id: 65, text: "Differential diagnosis: 'First permanent molars + incisors' points to:", options: ["Fluorosis", "AI", "MIH", "DI"], answer: "MIH", chapterId: 8 },
+            // Part 9: Management of Anterior Defects
+            { id: 66, text: "Microabrasion removes superficial discoloration up to:", options: ["500 μm", "200 μm", "1 mm", "2 mm"], answer: "200 μm", chapterId: 9 },
+            { id: 67, text: "After microabrasion, it is recommended to apply:", options: ["15% HCl", "CPP-ACP", "Acidic juice", "Bleaching agent immediately"], answer: "CPP-ACP", chapterId: 9 },
+            { id: 68, text: "Resin infiltration uses 15% HCl followed by:", options: ["High-viscosity resin", "Low-viscosity resin", "Zinc phosphate cement", "Glass ionomer"], answer: "Low-viscosity resin", chapterId: 9 },
+            { id: 69, text: "Resin infiltration is used to improve:", options: ["Tooth strength only", "Translucency and color (masks white spots)", "Root length", "Vertical dimension"], answer: "Translucency and color (masks white spots)", chapterId: 9 },
+            { id: 70, text: "External bleaching is used to:", options: ["Remove enamel pits", "Camouflage white spots", "Increase enamel thickness", "Treat pulpitis"], answer: "Camouflage white spots", chapterId: 9 },
+            { id: 71, text: "Direct veneers are made of:", options: ["Ceramic", "Composite resin", "Gold", "Amalgam"], answer: "Composite resin", chapterId: 9 },
+            { id: 72, text: "Indirect veneers are:", options: ["More conservative than direct", "Aesthetic but more invasive", "Cost-effective", "Done in one visit"], answer: "Aesthetic but more invasive", chapterId: 9 },
+            // Part 10: Tooth Wear (Post-eruptive)
+            { id: 73, text: "Tooth wear is the cumulative loss of tooth substance NOT caused by:", options: ["Decay", "Physical processes", "Chemical processes", "Trauma"], answer: "Decay", chapterId: 10 },
+            { id: 74, text: "Physiologic wearing away due to tooth-to-tooth contact is:", options: ["Abrasion", "Attrition", "Erosion", "Abfraction"], answer: "Attrition", chapterId: 10 },
+            { id: 75, text: "Pathological attrition can be caused by:", options: ["Acidic diet", "Bruxism or clenching", "Hard toothbrush", "GERD"], answer: "Bruxism or clenching", chapterId: 10 },
+            { id: 76, text: "Polished wear facets on occlusal surfaces indicate:", options: ["Erosion", "Attrition", "Abrasion", "Abfraction"], answer: "Attrition", chapterId: 10 },
+            { id: 77, text: "Erosion is tooth loss due to:", options: ["Bacteria", "Non-bacterial chemical/acid exposure", "Mechanical friction", "Tooth flexure"], answer: "Non-bacterial chemical/acid exposure", chapterId: 10 },
+            { id: 78, text: "Saucer-shaped smooth defects on many teeth are typical of:", options: ["Abrasion", "Erosion", "Abfraction", "Attrition"], answer: "Erosion", chapterId: 10 },
+            { id: 79, text: "Extrinsic erosion is caused by:", options: ["GERD", "Acidic diet (sodas, citrus)", "Alcoholism", "Pregnancy"], answer: "Acidic diet (sodas, citrus)", chapterId: 10 },
+            { id: 80, text: "Intrinsic erosion affects which surfaces mostly?", options: ["Buccal", "Palatal and occlusal", "Labial of lower incisors", "Only proximal"], answer: "Palatal and occlusal", chapterId: 10 },
+            { id: 81, text: "Cupped cusps are a classic sign of:", options: ["Abrasion", "Erosion", "Abfraction", "Fluorosis"], answer: "Erosion", chapterId: 10 },
+            { id: 82, text: "Pathological wear due to abnormal habits like pipe smoking is:", options: ["Attrition", "Abrasion", "Erosion", "Abfraction"], answer: "Abrasion", chapterId: 10 },
+            { id: 83, text: "Abrasion defects are usually:", options: ["Saucer-shaped", "V-shaped or notched", "Flat and polished", "Wedge-shaped with sharp margins"], answer: "V-shaped or notched", chapterId: 10 },
+            { id: 84, text: "Improper brushing technique causes:", options: ["Attrition", "Abrasion", "Erosion", "AI"], answer: "Abrasion", chapterId: 10 },
+            { id: 85, text: "Internal striations within a cervical defect are often seen in:", options: ["Attrition", "Abrasion", "Erosion", "MIH"], answer: "Abrasion", chapterId: 10 },
+            { id: 86, text: "Tooth substance loss due to biomechanical loading forces is:", options: ["Abrasion", "Abfraction", "Attrition", "Erosion"], answer: "Abfraction", chapterId: 10 },
+            { id: 87, text: "Abfraction is caused by tooth ______ due to malocclusion.", options: ["Compression", "Flexure", "Rotation", "Expansion"], answer: "Flexure", chapterId: 10 },
+            { id: 88, text: "Abfraction defects are:", options: ["Shallow and broad", "Sharp, angular wedge-shaped at the CEJ", "Only on the incisal edge", "Always polished"], answer: "Sharp, angular wedge-shaped at the CEJ", chapterId: 10 },
+            { id: 89, text: "Which condition is associated with TMJ disorders and muscle pain?", options: ["Mild Fluorosis", "Severe tooth wear", "Turner’s tooth", "Resin infiltration"], answer: "Severe tooth wear", chapterId: 10 },
+            { id: 90, text: "Intact enamel near the gums (cervical rim) is a sign of:", options: ["Abrasion", "Erosion", "Abfraction", "Attrition"], answer: "Erosion", chapterId: 10 },
+            // Part 11: Summary & Clinical Application
+            { id: 91, text: "Which condition presents with 'Bulbous crowns and short roots'?", options: ["AI", "DI", "Fluorosis", "MIH"], answer: "DI", chapterId: 11 },
+            { id: 92, text: "Which condition is 'Symmetrical and bilateral' with a history of excess mineral intake?", options: ["MIH", "Fluorosis", "Turner’s Tooth", "Abrasion"], answer: "Fluorosis", chapterId: 11 },
+            { id: 93, text: "The 'Hypomaturation' type of AI has enamel that is:", options: ["Very thin", "Normal thickness but chips easily", "Normal thickness and very hard", "Absent"], answer: "Normal thickness but chips easily", chapterId: 11 },
+            { id: 94, text: "A patient with GERD will likely show erosion on:", options: ["Buccal surfaces of molars", "Palatal surfaces of maxillary teeth", "Occlusal surfaces of lower teeth only", "All surfaces equally"], answer: "Palatal surfaces of maxillary teeth", chapterId: 11 },
+            { id: 95, text: "V-shaped grooves matching the shape of a pencil or pipe are signs of:", options: ["Attrition", "Abrasion", "Erosion", "Abfraction"], answer: "Abrasion", chapterId: 11 },
+            { id: 96, text: "Which NCL is caused by 'Occlusal flexure'?", options: ["Attrition", "Abfraction", "Erosion", "Abrasion"], answer: "Abfraction", chapterId: 11 },
+            { id: 97, text: "In DI, 'poor DEJ scalloping' leads to:", options: ["Sensitive pulp", "Enamel chipping/loss", "Longer roots", "Transparent enamel"], answer: "Enamel chipping/loss", chapterId: 11 },
+            { id: 98, text: "The most conservative treatment for a superficial white spot is:", options: ["Ceramic veneer", "Microabrasion/Resin infiltration", "Full crown", "Extraction"], answer: "Microabrasion/Resin infiltration", chapterId: 11 },
+            { id: 99, text: "Teeth appearing 'blue-gray or opalescent' is the classic description of:", options: ["MIH", "Dentinogenesis Imperfecta", "Fluorosis", "Amelogenesis Imperfecta"], answer: "Dentinogenesis Imperfecta", chapterId: 11 },
+            { id: 100, text: "Non-carious tooth surface loss (NCTSL) can lead to:", options: ["Reduced vertical dimension", "Hypersensitivity", "Aesthetic issues", "All of the above"], answer: "All of the above", chapterId: 11 },
+        ];
+
+        const shuffle = (array) => {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        };
+
+        const App = () => {
+          const [stats, setStats] = useState({
+            xp: 0, coins: 0, solvedCount: 0,
+            chapterProgress: {}, chapterScores: {},
+          });
+
+          const [currentChapterId, setCurrentChapterId] = useState(null);
+          const [activeQuestions, setActiveQuestions] = useState([]);
+          const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+          const [view, setView] = useState('home');
+          const [greetingText, setGreetingText] = useState('');
+          const [selectedOption, setSelectedOption] = useState(null);
+          const [isCorrect, setIsCorrect] = useState(null);
+
+          useEffect(() => {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) setStats(JSON.parse(saved));
+
+            const fullMsg = "تم إنشاء هذه الأسئلة بواسطة الذكاء الاصطناعي\nلا تنسوا الدعاء لـ Boss 🤍";
+            let i = 0;
+            const interval = setInterval(() => {
+              setGreetingText(fullMsg.slice(0, i));
+              i++;
+              if (i > fullMsg.length) clearInterval(interval);
+            }, 50);
+            return () => clearInterval(interval);
+          }, []);
+
+          useEffect(() => {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+          }, [stats]);
+
+          const startChapter = (chapterId, resume = true) => {
+            let baseQuestions = QUESTIONS.filter(q => q.chapterId === chapterId);
+            let randomized = shuffle(baseQuestions).map(q => ({
+                ...q,
+                options: shuffle(q.options)
+            }));
+
+            setActiveQuestions(randomized);
+            setCurrentChapterId(chapterId);
+            
+            const lastIndex = stats.chapterProgress[chapterId] || 0;
+            setCurrentQuestionIndex(resume ? lastIndex : 0);
+            
+            if (!resume) {
+              setStats(prev => ({
+                ...prev,
+                chapterScores: { ...prev.chapterScores, [chapterId]: 0 },
+                chapterProgress: { ...prev.chapterProgress, [chapterId]: 0 }
+              }));
+            }
+            
+            setView('quiz');
+            setSelectedOption(null);
+            setIsCorrect(null);
+          };
+
+          const handleAnswer = (option) => {
+            if (selectedOption) return;
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const correct = option === currentQ.answer;
+            setSelectedOption(option);
+            setIsCorrect(correct);
+
+            setTimeout(() => {
+              setStats(prev => {
+                const newScore = (prev.chapterScores[currentChapterId] || 0) + (correct ? 1 : 0);
+                return {
+                  ...prev,
+                  xp: prev.xp + (correct ? 20 : 5),
+                  coins: prev.coins + (correct ? 10 : 2),
+                  solvedCount: prev.solvedCount + 1,
+                  chapterScores: { ...prev.chapterScores, [currentChapterId]: newScore },
+                  chapterProgress: { ...prev.chapterProgress, [currentChapterId]: currentQuestionIndex + 1 }
+                };
+              });
+
+              if (currentQuestionIndex < activeQuestions.length - 1) {
+                setCurrentQuestionIndex(prev => prev + 1);
+                setSelectedOption(null);
+                setIsCorrect(null);
+              } else {
+                setView('result');
+              }
+            }, 800);
+          };
+
+          return html`
+            <div className="min-h-screen pb-24 relative overflow-x-hidden">
+              <header className="bg-indigo-950 text-white p-6 shadow-xl flex justify-between items-center sticky top-0 z-50">
+                <div>
+                  <h1 className="text-2xl font-bold flex items-center gap-2">
+                    <span className="text-3xl">🦷</span> Boss El Operative
+                  </h1>
+                  <p className="text-xs text-indigo-300 font-medium">Professional Dental Quiz</p>
+                </div>
+                <div className="flex gap-4 text-right">
+                   <div className="flex flex-col items-end">
+                      <span className="text-[10px] text-indigo-300 uppercase font-bold tracking-widest">Global XP</span>
+                      <span className="text-xl font-bold text-green-400">${stats.xp}</span>
+                   </div>
+                   <div className="flex flex-col items-end border-l border-indigo-800 pl-4">
+                      <span className="text-[10px] text-indigo-300 uppercase font-bold tracking-widest">Coins</span>
+                      <span className="text-xl font-bold text-yellow-400">🪙 ${stats.coins}</span>
+                   </div>
+                </div>
+              </header>
+
+              <main className="max-w-4xl mx-auto p-4 mt-4">
+                ${view === 'home' ? html`
+                  <div className="space-y-8 animate-fadeIn">
+                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 relative overflow-hidden group">
+                      <div className="absolute top-0 right-0 p-4 opacity-10"><i className="fa-solid fa-robot text-8xl text-indigo-950"></i></div>
+                      <div className="flex items-start gap-4">
+                        <div className="bg-indigo-950 p-3 rounded-2xl text-white"><i className="fa-solid fa-brain text-2xl"></i></div>
+                        <div className="flex-1 text-right">
+                          <p className="text-lg text-slate-800 font-medium leading-relaxed whitespace-pre-wrap typing-effect">${greetingText}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      ${CHAPTERS.map(chapter => {
+                        const totalQ = chapter.range[1] - chapter.range[0] + 1;
+                        const progressIndex = stats.chapterProgress[chapter.id] || 0;
+                        const percent = Math.round((progressIndex / totalQ) * 100);
+                        return html`
+                          <div key=${chapter.id} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 hover:border-indigo-200 hover:shadow-md transition-all group flex flex-col justify-between">
+                            <div>
+                              <div className="flex justify-between items-start mb-4">
+                                <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg uppercase">Part ${chapter.id}</span>
+                                <span className="text-[10px] font-medium text-slate-400">${totalQ} Qs</span>
+                              </div>
+                              <h3 className="text-lg font-bold text-slate-800 mb-2">${chapter.title}</h3>
+                              <div className="mt-4">
+                                <div className="flex justify-between text-[10px] font-bold mb-1 uppercase tracking-tighter">
+                                  <span className="text-slate-500">Progress</span>
+                                  <span className="text-indigo-600">${percent}%</span>
+                                </div>
+                                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                  <div className="bg-indigo-600 h-full transition-all duration-1000" style=${{ width: `${percent}%` }}></div>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="mt-6 flex gap-2">
+                              <button onClick=${() => startChapter(chapter.id)} className="flex-1 bg-indigo-950 text-white px-4 py-3 rounded-2xl font-bold text-sm hover:bg-indigo-900 transition-colors active:scale-95 flex items-center justify-center gap-2">
+                                <i className="fa-solid fa-play"></i> ${progressIndex > 0 ? 'Continue' : 'Start'}
+                              </button>
+                              ${progressIndex > 0 && html`<button onClick=${() => startChapter(chapter.id, false)} className="bg-white border border-slate-100 text-slate-600 px-4 py-3 rounded-2xl font-bold text-sm hover:border-indigo-100 transition-all"><i className="fa-solid fa-rotate-right"></i></button>`}
+                            </div>
+                          </div>
+                        `;
+                      })}
+                    </div>
+                  </div>
+                ` : view === 'quiz' ? html`
+                  <div className="animate-slideUp max-w-2xl mx-auto">
+                    <div className="flex justify-between items-center mb-6">
+                      <button onClick=${() => setView('home')} className="text-slate-500 hover:text-indigo-600 font-bold flex items-center gap-2 transition-colors"><i className="fa-solid fa-arrow-left"></i> Back</button>
+                      <div className="text-xs font-bold bg-white px-4 py-2 rounded-full shadow-sm border border-slate-100 text-slate-700">Question ${currentQuestionIndex + 1} / ${activeQuestions.length}</div>
+                    </div>
+                    <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden mb-8">
+                      <div className="bg-indigo-600 h-full transition-all duration-300" style=${{ width: `${((currentQuestionIndex + 1) / activeQuestions.length) * 100}%` }}></div>
+                    </div>
+                    <div className="bg-white p-8 md:p-10 rounded-[2.5rem] shadow-xl border border-slate-50 relative overflow-hidden">
+                       <div className="relative z-10">
+                        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-8 leading-snug">${activeQuestions[currentQuestionIndex].text}</h2>
+                        <div className="space-y-3">
+                          ${activeQuestions[currentQuestionIndex].options.map((option, idx) => {
+                            let btnClass = "w-full text-left p-5 rounded-2xl border-2 transition-all flex justify-between items-center group ";
+                            if (selectedOption === option) btnClass += isCorrect ? "bg-green-50 border-green-500 text-green-700 " : "bg-red-50 border-red-500 text-red-700 ";
+                            else if (selectedOption && option === activeQuestions[currentQuestionIndex].answer) btnClass += "bg-green-50 border-green-500 text-green-700 ";
+                            else btnClass += "bg-white border-slate-100 text-slate-700 hover:border-indigo-200 hover:bg-indigo-50 ";
+                            return html`
+                              <button key=${idx} disabled=${!!selectedOption} onClick=${() => handleAnswer(option)} className=${btnClass}>
+                                <span className="font-semibold">${option}</span>
+                                ${selectedOption === option && html`<i className="fa-solid ${isCorrect ? 'fa-circle-check' : 'fa-circle-xmark'} text-xl"></i>`}
+                              </button>
+                            `;
+                          })}
+                        </div>
+                       </div>
+                    </div>
+                  </div>
+                ` : html`
+                  <div className="text-center animate-fadeIn max-w-md mx-auto py-12">
+                    <div className="bg-white p-10 rounded-[3rem] shadow-2xl border border-slate-100 relative">
+                      <div className="w-20 h-20 bg-indigo-950 text-white rounded-full flex items-center justify-center text-3xl mx-auto mb-6"><i className="fa-solid fa-trophy"></i></div>
+                      <h2 className="text-2xl font-bold text-slate-800 mb-2">Chapter Complete!</h2>
+                      <p className="text-slate-500 font-medium mb-8">Correct Answers: ${stats.chapterScores[currentChapterId]} / ${activeQuestions.length}</p>
+                      <p className="text-green-600 font-bold mb-8">XP +${stats.chapterScores[currentChapterId] * 20}</p>
+                      <button onClick=${() => setView('home')} className="w-full bg-indigo-950 text-white px-8 py-5 rounded-3xl font-bold hover:bg-indigo-900 transition-all shadow-xl">Return to Dashboard</button>
+                    </div>
+                  </div>
+                `}
+              </main>
+
+              <div className="hidden lg:block fixed left-8 top-1/2 -translate-y-1/2 space-y-4">
+                <div className="bg-white p-6 rounded-[2rem] shadow-xl border border-slate-100 w-48 text-center">
+                  <h4 className="text-[10px] font-bold text-slate-400 uppercase mb-4">Total Solved</h4>
+                  <div className="text-3xl font-black text-indigo-950">${stats.solvedCount}</div>
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">Questions</div>
+                </div>
+              </div>
+            </div>
+          `;
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
